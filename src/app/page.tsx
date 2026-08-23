@@ -282,26 +282,25 @@ export default function Home() {
               yükleyebileceğiniz yeni sisteme dönüştürüyoruz.
             </p>
 
-            <div className="relative mt-4 h-56 overflow-hidden rounded-2xl border border-white/10 bg-black sm:h-60 lg:h-48">
-              <Image
-                src="/images/vakitmatik-cami-saati.webp"
-                alt="Yeni sisteme dönüştürülebilen mavi Vakitmatik cami saati"
-                width={1122}
-                height={1402}
-                priority
-                sizes="(max-width: 1024px) 55vw, 260px"
-                className="absolute -bottom-16 -right-5 h-[125%] w-auto object-contain opacity-95"
-              />
+            <div className="relative mt-4 flex h-56 items-end justify-center gap-5 overflow-hidden rounded-2xl border border-white/10 bg-black p-3 sm:h-60 sm:gap-7">
               <Image
                 src="/images/vakitmatik-mobil-uygulama-namaz-vakti.webp"
                 alt="Vakitmatik mobil uygulamasının namaz vakti yükleme ekranı"
                 width={400}
                 height={836}
                 priority
-                sizes="(max-width: 1024px) 38vw, 180px"
-                className="absolute -bottom-8 left-5 z-10 h-[88%] w-auto rounded-[16px] border border-white/20 shadow-2xl sm:left-7"
+                sizes="(max-width: 1024px) 30vw, 110px"
+                className="relative z-10 h-[86%] w-auto shrink-0 rounded-[12px] border border-white/20 object-contain shadow-2xl"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-black to-transparent" />
+              <Image
+                src="/images/vakitmatik-cami-saati.webp"
+                alt="Yeni sisteme dönüştürülebilen mavi Vakitmatik cami saati"
+                width={1122}
+                height={1402}
+                priority
+                sizes="(max-width: 1024px) 50vw, 190px"
+                className="h-full w-auto shrink-0 object-contain"
+              />
             </div>
 
             <ul className="mt-4 space-y-2 text-sm text-[var(--theme-text)]">
@@ -403,6 +402,30 @@ export default function Home() {
                   isToday={displayDate.toDateString() === new Date().toDateString()}
                 />
               )}
+
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4 sm:p-5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--theme-accent)]">
+                  Eski Programla Aktarım
+                </p>
+                <p className="mt-2 text-xs leading-5 text-[var(--theme-text2)]">
+                  Eski Vakitmatik programı Windows bilgisayarda çalışır. Dosyayı cihaza
+                  yüklemek için:
+                </p>
+                <ol className="mt-3 space-y-2 text-xs leading-5 text-[var(--theme-text)]">
+                  {[
+                    'Vakitmatik cihazınızı bağlantı kablosuyla bilgisayara bağlayın.',
+                    'Programı açıp cihazın göründüğü doğru COM portunu seçin.',
+                    'İndirdiğiniz 2026 vakit dosyasını seçerek cihaza aktarın.',
+                  ].map((item, index) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--theme-accent)]/15 text-[10px] font-bold text-[var(--theme-accent)]">
+                        {index + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
 
               <div className="space-y-3">
                 <YearDownloadCard onDownload={handleDownload} disabled={!canDownload} />
