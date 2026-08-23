@@ -236,8 +236,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-[var(--theme-text)]">
-      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-16">
-        <header className="mb-8 md:mb-10">
+      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10">
+        <header className="mb-7 md:mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-text2)]">
               Eski Vakitmatik Destek Merkezi
@@ -246,23 +246,23 @@ export default function Home() {
               href="https://www.vakitmatik.com.tr"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-white transition-colors hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--theme-accent)]/40 bg-[var(--theme-accent)]/10 px-4 py-2 text-xs font-bold tracking-wide text-[var(--theme-accent)] transition-colors hover:border-[var(--theme-accent)] hover:bg-[var(--theme-accent)]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             >
-              vakitmatik.com.tr
+              Yeni sistem: vakitmatik.com.tr
               <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
           </div>
-          <h1 className="mt-5 text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.04em] text-white">
+          <h1 className="mt-4 text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.04em] text-white">
             Eski cihazınız için dosya ve programlar.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-[var(--theme-text2)]">
+          <p className="mt-3 max-w-2xl text-sm sm:text-base leading-6 text-[var(--theme-text2)]">
             Bu sayfa, bilgisayardan dosya yüklenen eski nesil Vakitmatik cihazlar içindir.
             Konumunuzu seçerek 2026 vakit dosyasını veya eski programı indirebilirsiniz.
           </p>
         </header>
 
         <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-8">
+          <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-accent)]">
@@ -277,12 +277,12 @@ export default function Home() {
               </div>
             </div>
 
-            <p className="mt-5 text-sm leading-6 text-[var(--theme-text2)]">
+            <p className="mt-4 text-sm leading-6 text-[var(--theme-text2)]">
               Eski Vakitmatik cihazınızı, namaz vakitlerini mobil uygulamayla telefonunuzdan
               yükleyebileceğiniz yeni sisteme dönüştürüyoruz.
             </p>
 
-            <div className="relative mt-6 h-64 overflow-hidden rounded-2xl border border-white/10 bg-black sm:h-72">
+            <div className="relative mt-4 h-56 overflow-hidden rounded-2xl border border-white/10 bg-black sm:h-60 lg:h-48">
               <Image
                 src="/images/vakitmatik-cami-saati.webp"
                 alt="Yeni sisteme dönüştürülebilen mavi Vakitmatik cami saati"
@@ -290,7 +290,7 @@ export default function Home() {
                 height={1402}
                 priority
                 sizes="(max-width: 1024px) 55vw, 260px"
-                className="absolute -bottom-20 -right-7 h-[120%] w-auto object-contain opacity-95"
+                className="absolute -bottom-16 -right-5 h-[125%] w-auto object-contain opacity-95"
               />
               <Image
                 src="/images/vakitmatik-mobil-uygulama-namaz-vakti.webp"
@@ -299,12 +299,12 @@ export default function Home() {
                 height={836}
                 priority
                 sizes="(max-width: 1024px) 38vw, 180px"
-                className="absolute -bottom-10 left-5 z-10 h-[84%] w-auto rounded-[18px] border border-white/20 shadow-2xl sm:left-8"
+                className="absolute -bottom-8 left-5 z-10 h-[88%] w-auto rounded-[16px] border border-white/20 shadow-2xl sm:left-7"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-black to-transparent" />
             </div>
 
-            <ul className="mt-6 space-y-3 text-sm text-[var(--theme-text)]">
+            <ul className="mt-4 space-y-2 text-sm text-[var(--theme-text)]">
               {[
                 'Bilgisayara ihtiyaç duymadan güncelleme',
                 'Mobil uygulama üzerinden kolay aktarım',
@@ -317,27 +317,26 @@ export default function Home() {
               ))}
             </ul>
 
-            <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--theme-text2)]">
-                Dönüşüm Bedeli
-              </p>
-              <div className="mt-2 flex items-end gap-2">
-                <span className="text-4xl font-bold tracking-[-0.04em] text-white">4.500 ₺</span>
+            <div className="mt-5 grid gap-3 sm:grid-cols-[0.85fr_1.15fr]">
+              <div className="rounded-2xl border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/[0.07] px-5 py-4">
+                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--theme-text2)]">
+                  Dönüşüm Bedeli
+                </p>
+                <div className="mt-1.5 flex items-end gap-2">
+                  <span className="text-3xl font-bold tracking-[-0.04em] text-white">4.500 ₺</span>
+                </div>
               </div>
-              <p className="mt-2 text-xs leading-5 text-[var(--theme-text2)]">
-                Cihaz uygunluğu ve dönüşüm detayları için bizimle iletişime geçin.
-              </p>
-            </div>
 
-            <a
-              href="https://www.vakitmatik.com.tr/#iletisim"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-sm font-bold text-black transition-colors hover:bg-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-            >
-              Dönüşüm için bilgi alın
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-            </a>
+              <a
+                href="https://www.vakitmatik.com.tr/#iletisim"
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-h-20 w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                Dönüşüm için bilgi alın
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+              </a>
+            </div>
           </section>
 
           <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-8">
