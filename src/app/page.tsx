@@ -90,7 +90,7 @@ export default function Home() {
       .then((data: LocationOption[]) => {
         if (Array.isArray(data)) {
           setCountries(data);
-          const turkiye = data.find(c => c.name.toUpperCase() === 'TÜRKİYE');
+          const turkiye = data.find(c => c.value === 'TURKIYE');
           if (turkiye) setSelectedCountry(turkiye.value);
         }
         setLoadingCountries(false);

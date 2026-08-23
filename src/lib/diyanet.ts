@@ -31,6 +31,16 @@ export class DiyanetError extends Error {
     }
 }
 
+const TURKISH_COLLATOR = new Intl.Collator('tr-TR', {
+    usage: 'sort',
+    sensitivity: 'base',
+    numeric: true,
+});
+
+function sortByTurkishAlphabet(locations: Country[]): Country[] {
+    return locations.sort((left, right) => TURKISH_COLLATOR.compare(left.name, right.name));
+}
+
 // Get the base path for download files
 function getDownloadBasePath(): string {
     return path.join(process.cwd(), 'public', 'download');
@@ -49,12 +59,18 @@ export async function fetchCountries(): Promise<Country[]> {
         const countries = entries
             .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
             .map(entry => ({
-                name: entry.name,
+                name: entry.name === 'TURKIYE' ? 'TÜRKİYE' : entry.name,
                 value: entry.name
             }));
 
+        const turkiye = countries.find(country => country.value === 'TURKIYE');
+        const otherCountries = sortByTurkishAlphabet(
+            countries.filter(country => country.value !== 'TURKIYE')
+        );
+        const sortedCountries = turkiye ? [turkiye, ...otherCountries] : otherCountries;
+
         console.log(`[Filesystem] Found ${countries.length} countries`);
-        return countries;
+        return sortedCountries;
     } catch (error) {
         console.error('[Filesystem] Error reading countries:', error);
         throw new DiyanetError('Ülkeler okunamadı', 'FETCH_ERROR');
@@ -82,22 +98,26 @@ export async function fetchCities(countryId: string): Promise<Country[]> {
 
         if (directories.length > 0) {
             // 3-layer structure: return directories as cities
-            const cities = directories.map(entry => ({
-                name: entry.name,
-                value: entry.name
-            }));
+            const cities = sortByTurkishAlphabet(
+                directories.map(entry => ({
+                    name: entry.name,
+                    value: entry.name
+                }))
+            );
             console.log(`[Filesystem] Found ${cities.length} cities (3-layer structure)`);
             return cities;
         } else if (txtFiles.length > 0) {
             // 2-layer structure: txt files are the final destinations
-            const cities = txtFiles.map(entry => {
-                const name = entry.name.replace('.txt', '');
-                return {
-                    name: name,
-                    value: name,
-                    leaf: true
-                };
-            });
+            const cities = sortByTurkishAlphabet(
+                txtFiles.map(entry => {
+                    const name = entry.name.replace('.txt', '');
+                    return {
+                        name: name,
+                        value: name,
+                        leaf: true
+                    };
+                })
+            );
             console.log(`[Filesystem] Found ${cities.length} locations (2-layer structure)`);
             return cities;
         }
@@ -120,15 +140,17 @@ export async function fetchDistricts(countryId: string, cityId: string): Promise
     try {
         const entries = await fs.readdir(cityPath, { withFileTypes: true });
 
-        const districts = entries
-            .filter(entry => entry.isFile() && entry.name.endsWith('.txt'))
-            .map(entry => {
-                const name = entry.name.replace('.txt', '');
-                return {
-                    name: name,
-                    value: name
-                };
-            });
+        const districts = sortByTurkishAlphabet(
+            entries
+                .filter(entry => entry.isFile() && entry.name.endsWith('.txt'))
+                .map(entry => {
+                    const name = entry.name.replace('.txt', '');
+                    return {
+                        name: name,
+                        value: name
+                    };
+                })
+        );
 
         console.log(`[Filesystem] Found ${districts.length} districts`);
         return districts;
