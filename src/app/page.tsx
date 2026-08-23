@@ -6,7 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { SelectPill } from '@/components/ui/SelectPill';
 import { TimesGrid } from '@/components/prayer/TimesGrid';
 import { YearDownloadCard } from '@/components/download/YearDownloadCard';
-import { Globe, Building, MapPin } from 'lucide-react';
+import { Globe, Building, MapPin, MonitorDown } from 'lucide-react';
 
 interface LocationOption {
   value: string;
@@ -303,7 +303,22 @@ export default function Home() {
             />
           )}
 
-          <YearDownloadCard onDownload={handleDownload} disabled={!canDownload} />
+          <div className="space-y-3">
+            <YearDownloadCard onDownload={handleDownload} disabled={!canDownload} />
+
+            <a
+              href="/VakitmatikEskiProgram.zip"
+              download="VakitmatikEskiProgram.zip"
+              className="group relative block w-full overflow-hidden p-[1px] rounded-2xl bg-gradient-to-r from-[var(--theme-accent)] to-[var(--theme-accent)]/60 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-card)]"
+            >
+              <div className="flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-[var(--theme-card)] transition-all duration-300 group-hover:bg-[var(--theme-accent)]/10">
+                <MonitorDown aria-hidden="true" className="w-5 h-5 text-[var(--theme-accent)]" />
+                <span className="text-sm font-bold tracking-wider text-[var(--theme-text)]">
+                  PROGRAMI İNDİR
+                </span>
+              </div>
+            </a>
+          </div>
         </div>
 
         <footer className="mt-8 text-center space-y-4">
