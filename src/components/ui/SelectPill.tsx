@@ -97,7 +97,7 @@ export function SelectPill({
                     </div>
                 </div>
             )}
-            {value && <span className="text-[10px] text-[var(--theme-accent)] mt-1 px-1">Seçildi: {selectedOption?.name}</span>}
+            {value && <span className="text-[10px] text-[var(--theme-accent)] mt-1 px-1 lg:hidden">Seçildi: {selectedOption?.name}</span>}
         </div>
     );
 }

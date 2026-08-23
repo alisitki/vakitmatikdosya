@@ -20,9 +20,10 @@ interface TimesGridProps {
     onPrevDay?: () => void;
     onNextDay?: () => void;
     isToday?: boolean;
+    wide?: boolean;
 }
 
-export function TimesGrid({ data, loading, onPrevDay, onNextDay, isToday }: TimesGridProps) {
+export function TimesGrid({ data, loading, onPrevDay, onNextDay, isToday, wide = false }: TimesGridProps) {
     if (loading) {
         return (
             <div className="w-full space-y-4">
@@ -34,7 +35,7 @@ export function TimesGrid({ data, loading, onPrevDay, onNextDay, isToday }: Time
                     </div>
                     <div className="w-8 h-8 rounded-full bg-[var(--theme-border)] animate-pulse" />
                 </div>
-                <div className="grid grid-cols-2 gap-3 w-full animate-pulse">
+                <div className={`grid grid-cols-2 gap-3 w-full animate-pulse ${wide ? 'lg:grid-cols-6' : ''}`}>
                     {[...Array(6)].map((_, i) => (
                         <div key={i} className="h-16 bg-[var(--theme-border)] rounded-2xl" />
                     ))}
@@ -79,7 +80,7 @@ export function TimesGrid({ data, loading, onPrevDay, onNextDay, isToday }: Time
                 </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className={`grid grid-cols-2 gap-3 ${wide ? 'lg:grid-cols-6' : ''}`}>
                 {items.map((item) => (
                     <div
                         key={item.label}

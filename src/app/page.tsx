@@ -261,8 +261,8 @@ export default function Home() {
           </p>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-7">
+        <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
+          <section className="flex h-full flex-col rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-accent)]">
@@ -282,7 +282,7 @@ export default function Home() {
               yükleyebileceğiniz yeni sisteme dönüştürüyoruz.
             </p>
 
-            <div className="relative mt-4 flex h-56 items-end justify-center gap-5 overflow-hidden rounded-2xl border border-white/10 bg-black p-3 sm:h-60 sm:gap-7">
+            <div className="relative mt-4 flex h-56 items-end justify-center gap-5 overflow-hidden rounded-2xl border border-white/10 bg-black p-3 sm:h-60 sm:gap-7 lg:h-auto lg:min-h-[280px] lg:flex-1">
               <Image
                 src="/images/vakitmatik-mobil-uygulama-namaz-vakti.webp"
                 alt="Vakitmatik mobil uygulamasının namaz vakti yükleme ekranı"
@@ -316,7 +316,7 @@ export default function Home() {
               ))}
             </ul>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-[0.85fr_1.15fr]">
+            <div className="mt-auto grid gap-3 pt-5 sm:grid-cols-[0.85fr_1.15fr]">
               <div className="rounded-2xl border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/[0.07] px-5 py-4">
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[var(--theme-text2)]">
                   Dönüşüm Bedeli
@@ -377,7 +377,7 @@ export default function Home() {
                   />
                 </div>
 
-                <div className={`transition-all duration-300 ${selectedCity && !cityObj?.leaf ? 'opacity-100' : 'opacity-0 pointer-events-none h-0 overflow-hidden'}`}>
+                <div className={`transition-all duration-300 lg:min-h-[66px] ${selectedCity && !cityObj?.leaf ? 'opacity-100' : 'opacity-0 pointer-events-none h-0 overflow-hidden lg:h-auto'}`}>
                   {(loadingDistricts || districts.length > 0) && (
                     <SelectPill
                       label="İlçe"
@@ -394,13 +394,15 @@ export default function Home() {
               </div>
 
               {(canDownload || loadingPreview) && (
-                <TimesGrid
-                  data={previewData}
-                  loading={loadingPreview}
-                  onPrevDay={() => handleDayChange(-1)}
-                  onNextDay={() => handleDayChange(1)}
-                  isToday={displayDate.toDateString() === new Date().toDateString()}
-                />
+                <div className="lg:hidden">
+                  <TimesGrid
+                    data={previewData}
+                    loading={loadingPreview}
+                    onPrevDay={() => handleDayChange(-1)}
+                    onNextDay={() => handleDayChange(1)}
+                    isToday={displayDate.toDateString() === new Date().toDateString()}
+                  />
+                </div>
               )}
 
               <div className="rounded-2xl border border-white/10 bg-black/30 p-4 sm:p-5">
@@ -446,6 +448,32 @@ export default function Home() {
             </div>
           </section>
         </div>
+
+        {(canDownload || loadingPreview) && (
+          <section className="mt-6 hidden rounded-[28px] border border-white/10 bg-[#101114] p-6 lg:block">
+            <div className="mb-5 flex items-center justify-between gap-6">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-accent)]">
+                  Günlük Namaz Vakitleri
+                </p>
+                <h2 className="mt-2 text-xl font-bold tracking-[-0.03em] text-white">
+                  Seçilen konumun vakitleri
+                </h2>
+              </div>
+              <p className="max-w-sm text-right text-xs leading-5 text-[var(--theme-text2)]">
+                Oklarla önceki veya sonraki günün vakitlerini görüntüleyebilirsiniz.
+              </p>
+            </div>
+            <TimesGrid
+              data={previewData}
+              loading={loadingPreview}
+              onPrevDay={() => handleDayChange(-1)}
+              onNextDay={() => handleDayChange(1)}
+              isToday={displayDate.toDateString() === new Date().toDateString()}
+              wide
+            />
+          </section>
+        )}
 
         <footer className="mt-10 text-center">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--theme-text2)] opacity-50">
