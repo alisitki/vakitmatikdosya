@@ -1,12 +1,19 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { BackgroundStage } from '@/components/background/BackgroundStage';
-import { Header } from '@/components/layout/Header';
 import { SelectPill } from '@/components/ui/SelectPill';
 import { TimesGrid } from '@/components/prayer/TimesGrid';
 import { YearDownloadCard } from '@/components/download/YearDownloadCard';
-import { Globe, Building, MapPin, MonitorDown } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Building,
+  CheckCircle2,
+  Globe,
+  MapPin,
+  MonitorDown,
+  Smartphone,
+} from 'lucide-react';
 
 interface LocationOption {
   value: string;
@@ -47,23 +54,6 @@ export default function Home() {
   const [previewData, setPreviewData] = useState<PrayerTimes | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [displayDate, setDisplayDate] = useState(new Date());
-
-  const [uiPrefs, setUiPrefs] = useState({
-    scene: 'constellation' as 'flow' | 'pattern' | 'constellation',
-    intensity: 1.0
-  });
-
-  // Load UI Prefs
-  useEffect(() => {
-    const saved = localStorage.getItem('vakitmatik_ui_prefs');
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      setUiPrefs({
-        scene: parsed.scene,
-        intensity: parsed.intensity
-      });
-    }
-  }, []);
 
   // Handlers
   const handleCountryChange = (val: string) => {
@@ -245,89 +235,198 @@ export default function Home() {
   const canDownload = cityObj?.leaf || (selectedDistrict && districts.length > 0);
 
   return (
-    <div className="min-h-screen relative flex flex-col items-center">
-      <BackgroundStage scene={uiPrefs.scene} intensity={uiPrefs.intensity} />
-
-      <main className="relative z-10 w-full max-w-lg px-4 flex flex-col items-center justify-center py-12">
-        <Header />
-
-        <div className="w-full bg-[var(--theme-card)] border border-[var(--theme-border)] rounded-[32px] p-6 md:p-8 space-y-6 mt-4">
-          <section className="space-y-4">
-            <SelectPill
-              label="Ülke"
-              placeholder="Ülke Seçiniz"
-              icon={<Globe className="w-4 h-4" />}
-              value={selectedCountry}
-              onChange={handleCountryChange}
-              options={countries}
-              loading={loadingCountries}
-              disabled={loadingCountries}
-            />
-
-            <div className={`transition-all duration-300 ${selectedCountry ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
-              <SelectPill
-                label="Şehir"
-                placeholder="Şehir Seçiniz"
-                icon={<Building className="w-4 h-4" />}
-                value={selectedCity}
-                onChange={handleCityChange}
-                options={cities}
-                loading={loadingCities}
-                disabled={!selectedCountry || loadingCities}
-              />
-            </div>
-
-            <div className={`transition-all duration-300 ${selectedCity && !cityObj?.leaf ? 'opacity-100' : 'opacity-0 pointer-events-none h-0 overflow-hidden'}`}>
-              {(loadingDistricts || districts.length > 0) && (
-                <SelectPill
-                  label="İlçe"
-                  placeholder="İlçe Seçiniz"
-                  icon={<MapPin className="w-4 h-4" />}
-                  value={selectedDistrict}
-                  onChange={setSelectedDistrict}
-                  options={districts}
-                  loading={loadingDistricts}
-                  disabled={loadingDistricts}
-                />
-              )}
-            </div>
-          </section>
-
-          {(canDownload || loadingPreview) && (
-            <TimesGrid
-              data={previewData}
-              loading={loadingPreview}
-              onPrevDay={() => handleDayChange(-1)}
-              onNextDay={() => handleDayChange(1)}
-              isToday={displayDate.toDateString() === new Date().toDateString()}
-            />
-          )}
-
-          <div className="space-y-3">
-            <YearDownloadCard onDownload={handleDownload} disabled={!canDownload} />
-
+    <div className="min-h-screen bg-black text-[var(--theme-text)]">
+      <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-16">
+        <header className="mb-8 md:mb-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-text2)]">
+              Eski Vakitmatik Destek Merkezi
+            </p>
             <a
-              href="/VakitmatikEskiProgram.zip"
-              download="VakitmatikEskiProgram.zip"
-              className="group relative block w-full overflow-hidden p-[1px] rounded-2xl bg-gradient-to-r from-[var(--theme-accent)] to-[var(--theme-accent)]/60 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-card)]"
+              href="https://www.vakitmatik.com.tr"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-white transition-colors hover:text-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)]"
             >
-              <div className="flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-[var(--theme-card)] transition-all duration-300 group-hover:bg-[var(--theme-accent)]/10">
-                <MonitorDown aria-hidden="true" className="w-5 h-5 text-[var(--theme-accent)]" />
-                <span className="text-sm font-bold tracking-wider text-[var(--theme-text)]">
-                  PROGRAMI İNDİR
-                </span>
-              </div>
+              vakitmatik.com.tr
+              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
             </a>
           </div>
+          <h1 className="mt-5 text-3xl sm:text-4xl md:text-5xl font-bold tracking-[-0.04em] text-white">
+            Eski cihazınız için dosya ve programlar.
+          </h1>
+          <p className="mt-4 max-w-2xl text-sm sm:text-base leading-7 text-[var(--theme-text2)]">
+            Bu sayfa, bilgisayardan dosya yüklenen eski nesil Vakitmatik cihazlar içindir.
+            Konumunuzu seçerek 2026 vakit dosyasını veya eski programı indirebilirsiniz.
+          </p>
+        </header>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-accent)]">
+                  Yeni Sisteme Geçiş
+                </p>
+                <h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white">
+                  Vakitmatik ayarları artık cebinizde.
+                </h2>
+              </div>
+              <div className="shrink-0 rounded-2xl border border-[var(--theme-accent)]/25 bg-[var(--theme-accent)]/10 p-3 text-[var(--theme-accent)]">
+                <Smartphone aria-hidden="true" className="h-6 w-6" />
+              </div>
+            </div>
+
+            <p className="mt-5 text-sm leading-6 text-[var(--theme-text2)]">
+              Eski Vakitmatik cihazınızı, namaz vakitlerini mobil uygulamayla telefonunuzdan
+              yükleyebileceğiniz yeni sisteme dönüştürüyoruz.
+            </p>
+
+            <div className="relative mt-6 h-64 overflow-hidden rounded-2xl border border-white/10 bg-black sm:h-72">
+              <Image
+                src="/images/vakitmatik-cami-saati.webp"
+                alt="Yeni sisteme dönüştürülebilen mavi Vakitmatik cami saati"
+                width={1122}
+                height={1402}
+                priority
+                sizes="(max-width: 1024px) 55vw, 260px"
+                className="absolute -bottom-20 -right-7 h-[120%] w-auto object-contain opacity-95"
+              />
+              <Image
+                src="/images/vakitmatik-mobil-uygulama-namaz-vakti.webp"
+                alt="Vakitmatik mobil uygulamasının namaz vakti yükleme ekranı"
+                width={400}
+                height={836}
+                priority
+                sizes="(max-width: 1024px) 38vw, 180px"
+                className="absolute -bottom-10 left-5 z-10 h-[84%] w-auto rounded-[18px] border border-white/20 shadow-2xl sm:left-8"
+              />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-black to-transparent" />
+            </div>
+
+            <ul className="mt-6 space-y-3 text-sm text-[var(--theme-text)]">
+              {[
+                'Bilgisayara ihtiyaç duymadan güncelleme',
+                'Mobil uygulama üzerinden kolay aktarım',
+                'Güncel namaz vakitlerine hızlı erişim',
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--theme-accent)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 rounded-2xl border border-white/10 bg-black/40 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--theme-text2)]">
+                Dönüşüm Bedeli
+              </p>
+              <div className="mt-2 flex items-end gap-2">
+                <span className="text-4xl font-bold tracking-[-0.04em] text-white">4.500 ₺</span>
+              </div>
+              <p className="mt-2 text-xs leading-5 text-[var(--theme-text2)]">
+                Cihaz uygunluğu ve dönüşüm detayları için bizimle iletişime geçin.
+              </p>
+            </div>
+
+            <a
+              href="https://www.vakitmatik.com.tr/#iletisim"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-sm font-bold text-black transition-colors hover:bg-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              Dönüşüm için bilgi alın
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+            </a>
+          </section>
+
+          <section className="rounded-[28px] border border-white/10 bg-[#101114] p-6 sm:p-8">
+            <div className="mb-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--theme-accent)]">
+                Eski Sistem İndirmeleri
+              </p>
+              <h2 className="mt-3 text-2xl font-bold tracking-[-0.03em] text-white">
+                2026 vakit dosyasını indirin
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--theme-text2)]">
+                Ülke, şehir ve gerekiyorsa ilçenizi seçin.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-4">
+                <SelectPill
+                  label="Ülke"
+                  placeholder="Ülke Seçiniz"
+                  icon={<Globe className="w-4 h-4" />}
+                  value={selectedCountry}
+                  onChange={handleCountryChange}
+                  options={countries}
+                  loading={loadingCountries}
+                  disabled={loadingCountries}
+                />
+
+                <div className={`transition-all duration-300 ${selectedCountry ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
+                  <SelectPill
+                    label="Şehir"
+                    placeholder="Şehir Seçiniz"
+                    icon={<Building className="w-4 h-4" />}
+                    value={selectedCity}
+                    onChange={handleCityChange}
+                    options={cities}
+                    loading={loadingCities}
+                    disabled={!selectedCountry || loadingCities}
+                  />
+                </div>
+
+                <div className={`transition-all duration-300 ${selectedCity && !cityObj?.leaf ? 'opacity-100' : 'opacity-0 pointer-events-none h-0 overflow-hidden'}`}>
+                  {(loadingDistricts || districts.length > 0) && (
+                    <SelectPill
+                      label="İlçe"
+                      placeholder="İlçe Seçiniz"
+                      icon={<MapPin className="w-4 h-4" />}
+                      value={selectedDistrict}
+                      onChange={setSelectedDistrict}
+                      options={districts}
+                      loading={loadingDistricts}
+                      disabled={loadingDistricts}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {(canDownload || loadingPreview) && (
+                <TimesGrid
+                  data={previewData}
+                  loading={loadingPreview}
+                  onPrevDay={() => handleDayChange(-1)}
+                  onNextDay={() => handleDayChange(1)}
+                  isToday={displayDate.toDateString() === new Date().toDateString()}
+                />
+              )}
+
+              <div className="space-y-3">
+                <YearDownloadCard onDownload={handleDownload} disabled={!canDownload} />
+
+                <a
+                  href="/VakitmatikEskiProgram.zip"
+                  download="VakitmatikEskiProgram.zip"
+                  className="group relative block w-full overflow-hidden p-[1px] rounded-2xl bg-gradient-to-r from-[var(--theme-accent)] to-[var(--theme-accent)]/60 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--theme-card)]"
+                >
+                  <div className="flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-[var(--theme-card)] transition-all duration-300 group-hover:bg-[var(--theme-accent)]/10">
+                    <MonitorDown aria-hidden="true" className="w-5 h-5 text-[var(--theme-accent)]" />
+                    <span className="text-sm font-bold tracking-wider text-[var(--theme-text)]">
+                      PROGRAMI İNDİR
+                    </span>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <footer className="mt-8 text-center space-y-4">
-          <div className="flex items-center justify-center gap-4 text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--theme-text2)]">
-            <a href="https://vakitmatik.org" target="_blank" className="hover:text-[var(--theme-accent)] transition-colors">vakitmatik.org</a>
-            <div className="w-1.5 h-1.5 bg-[var(--theme-border)] rounded-full"></div>
-            <a href="https://reksanreklam.com.tr" target="_blank" className="hover:text-[var(--theme-accent)] transition-colors">REKSANREKLAM.COM.TR</a>
-          </div>
-          <p className="text-[10px] font-bold text-[var(--theme-text2)] opacity-40 uppercase tracking-[0.3em]">
+        <footer className="mt-10 text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--theme-text2)] opacity-50">
             © 2026 REKSAN
           </p>
         </footer>

@@ -2,10 +2,10 @@
 
 :root {
   /* Slate-based dark theme with Emerald accents */
-  --background: #0f172a; /* Slate 900 */
+  --background: #000000;
   --foreground: #f8fafc; /* Slate 50 */
   
-  --theme-bg: #0B0D10;
+  --theme-bg: #000000;
   --theme-card: #161B22;
   --theme-text: #EAECEF;
   --theme-text2: #9AA4B2;
@@ -32,7 +32,7 @@
 }
 
 body {
-  background: var(--background);
+  background: #000000;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
@@ -53,4 +53,3 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
-
