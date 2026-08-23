@@ -327,7 +327,7 @@ export default function Home() {
               </div>
 
               <a
-                href="https://www.vakitmatik.com.tr/#iletisim"
+                href="https://www.vakitmatik.com.tr"
                 target="_blank"
                 rel="noreferrer"
                 className="flex min-h-20 w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-4 text-center text-sm font-bold text-black transition-colors hover:bg-[var(--theme-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
