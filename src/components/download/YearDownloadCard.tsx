@@ -1,5 +1,6 @@
 "use client";
 
+import { calendarYear } from '@/lib/calendar';
 import { Download } from 'lucide-react';
 
 interface YearDownloadCardProps {
@@ -26,7 +27,7 @@ export function YearDownloadCard({ onDownload, disabled }: YearDownloadCardProps
       `}>
                 <Download className={`w-5 h-5 ${disabled ? 'text-[var(--theme-text2)]' : 'text-[var(--theme-accent)] group-hover:text-[var(--theme-text)]'}`} />
                 <span className={`text-sm font-bold tracking-wider ${disabled ? 'text-[var(--theme-text2)]' : 'text-[var(--theme-text)]'}`}>
-                    2026 YILI DOSYASI İNDİR
+                    {calendarYear} YILI DOSYASI İNDİR
                 </span>
             </div>
         </button>

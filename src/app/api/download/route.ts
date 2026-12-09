@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
             headers: {
                 'Content-Type': 'text/plain; charset=utf-8',
                 'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(fileName)}.txt`,
-                'Cache-Control': 'public, max-age=86400',
+                'Cache-Control': 'public, max-age=0, must-revalidate',
             },
         });
 

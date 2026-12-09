@@ -1,0 +1,72 @@
+name: 2027 Vakitmatik takvimi
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: İşlem
+        type: choice
+        options: [prova, yayin]
+        default: prova
+        required: true
+  schedule:
+    # UTC. First run is 00:17 in Istanbul on January 1.
+    - cron: '17 21 31 12 *'
+    - cron: '17 3,9,15,21 * 1 *'
+    - cron: '17 3 * 2-11 *'
+
+concurrency:
+  group: vakitmatik-calendar-2027
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.date.outputs.publish }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Dosya biçimi ve aşamalı yayın testleri
+        run: python3 scripts/test_prayer_calendar.py
+      - id: date
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/main && "$MODE" != prova && "$(TZ=Europe/Istanbul date +%Y)" == 2027 ]]; then
+            if python3 -c "import json,sys; s=json.load(open('public/vakit-surumu.json')); sys.exit(0 if s['year']==2027 and s['available']==s['total'] else 1)"; then
+              python3 scripts/verify_site.py turkiye --wait 120
+            else
+              echo 'publish=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Canlı kaynaktan örnek TXT ve indirme sitesi kontrolü
+        if: inputs.mode == 'prova'
+        run: |
+          year=$(python3 -c "import json; print(json.load(open('public/vakit-surumu.json'))['year'])")
+          python3 scripts/prayer_calendar.py "$year" turkiye --sample 9206 9220 9809 11021
+          python3 scripts/verify_site.py turkiye --wait 480
+
+  turkiye:
+    needs: kontrol
+    if: needs.kontrol.outputs.publish == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/vakit-bolgesi.yml
+    with:
+      region: turkiye
+  avrupa:
+    needs: turkiye
+    permissions:
+      contents: write
+    uses: ./.github/workflows/vakit-bolgesi.yml
+    with:
+      region: avrupa
+  dunya:
+    needs: avrupa
+    permissions:
+      contents: write
+    uses: ./.github/workflows/vakit-bolgesi.yml
+    with:
+      region: dunya

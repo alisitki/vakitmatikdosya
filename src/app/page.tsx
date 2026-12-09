@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { calendarYear, initialCalendarDate, pendingLocations } from '@/lib/calendar';
 import { useState, useEffect } from 'react';
 import { SelectPill } from '@/components/ui/SelectPill';
 import { TimesGrid } from '@/components/prayer/TimesGrid';
@@ -53,7 +54,7 @@ export default function Home() {
 
   const [previewData, setPreviewData] = useState<PrayerTimes | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
-  const [displayDate, setDisplayDate] = useState(new Date());
+  const [displayDate, setDisplayDate] = useState(initialCalendarDate);
 
   // Handlers
   const handleCountryChange = (val: string) => {
@@ -63,7 +64,7 @@ export default function Home() {
     setDistricts([]);
     setSelectedDistrict('');
     setPreviewData(null);
-    setDisplayDate(new Date());
+    setDisplayDate(initialCalendarDate());
   };
 
   const handleCityChange = (val: string) => {
@@ -71,13 +72,13 @@ export default function Home() {
     setDistricts([]);
     setSelectedDistrict('');
     setPreviewData(null);
-    setDisplayDate(new Date());
+    setDisplayDate(initialCalendarDate());
   };
 
   const handleDayChange = (offset: number) => {
     const newDate = new Date(displayDate);
     newDate.setDate(newDate.getDate() + offset);
-    if (newDate.getFullYear() === 2026) {
+    if (newDate.getFullYear() === calendarYear) {
       setDisplayDate(newDate);
     }
   };
@@ -175,7 +176,7 @@ export default function Home() {
     const currentDay = targetDate.getDate();
     const currentMonthName = MONTHS_TR[currentMonthIndex];
 
-    const monthRegex = new RegExp(`\\d{4}\\s*-\\s*${currentMonthName}`, 'i');
+    const monthRegex = new RegExp(`${calendarYear}\\s*-\\s*${currentMonthName}`, 'i');
     const monthMatch = monthRegex.exec(text);
 
     if (!monthMatch) return;
@@ -257,7 +258,8 @@ export default function Home() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base leading-6 text-[var(--theme-text2)]">
             Bu sayfa, bilgisayardan dosya yüklenen eski nesil Vakitmatik cihazlar içindir.
-            Konumunuzu seçerek 2026 vakit dosyasını veya eski programı indirebilirsiniz.
+            Konumunuzu seçerek {calendarYear} vakit dosyasını veya eski programı indirebilirsiniz.
+            {pendingLocations > 0 && ' Listede yalnızca yıllık dosyası hazır olan konumlar görünür.'}
           </p>
         </header>
 
@@ -344,7 +346,7 @@ export default function Home() {
                 Eski Sistem İndirmeleri
               </p>
               <h2 className="mt-3 text-2xl font-bold tracking-[-0.03em] text-white">
-                2026 vakit dosyasını indirin
+                {calendarYear} vakit dosyasını indirin
               </h2>
               <p className="mt-2 text-sm leading-6 text-[var(--theme-text2)]">
                 Ülke, şehir ve gerekiyorsa ilçenizi seçin.
@@ -417,7 +419,7 @@ export default function Home() {
                   {[
                     'Vakitmatik cihazınızı bağlantı kablosuyla bilgisayara bağlayın.',
                     'Programı açıp cihazın göründüğü doğru COM portunu seçin.',
-                    'İndirdiğiniz 2026 vakit dosyasını seçerek cihaza aktarın.',
+                    `İndirdiğiniz ${calendarYear} vakit dosyasını seçerek cihaza aktarın.`,
                   ].map((item, index) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--theme-accent)]/15 text-[10px] font-bold text-[var(--theme-accent)]">
@@ -477,7 +479,7 @@ export default function Home() {
 
         <footer className="mt-10 text-center">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--theme-text2)] opacity-50">
-            © 2026 REKSAN
+            © {calendarYear} REKSAN
           </p>
         </footer>
       </main>

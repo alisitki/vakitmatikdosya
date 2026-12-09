@@ -1,0 +1,77 @@
+import calendar
+from contextlib import redirect_stdout, redirect_stderr
+from datetime import date, datetime, timedelta
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import prayer_calendar as pc
+
+
+def annual(year, ident):
+    rows = []
+    d = date(year, 1, 1)
+    while d.year == year:
+        cells = [f"{d.day:02} {pc.MONTHS[d.month - 1]} {year}", "Hicri", "06:05", "07:45", "12:31", "15:10", "17:20", "18:55"]
+        rows.append("<tr>" + "".join(f"<td>{v}</td>" for v in cells) + "</tr>")
+        d += timedelta(days=1)
+    return (f'<script>var ilceId = {ident};</script>Kıble Açısı</div><div>155</div>'
+            '<table id="yourTable"><tr>' + "".join(f"<th>{c}</th>" for c in pc.COLUMNS) +
+            "</tr>" + "".join(rows) + "</table>")
+
+
+class CalendarTests(unittest.TestCase):
+    def test_exact_dates_times_identity_and_legacy_layout(self):
+        for year in (2027, 2028):
+            page = annual(year, "9206")
+            days, angle = pc.parse_year(page, "9206", year)
+            data = pc.render(year, "ANKARA", days, angle)
+            pc.verify(data, year, "ANKARA")
+            self.assertEqual(len(days), 366 if calendar.isleap(year) else 365)
+            self.assertEqual(data.count(b"\x12"), 12)
+            for invalid in (page.replace("17:20", "1.00:", 1),
+                            page.replace("02 Ocak", "01 Ocak", 1),
+                            page.replace("ilceId = 9206", "ilceId = 9220"),
+                            page.replace(str(year), str(year - 1))):
+                with self.assertRaises(ValueError):
+                    pc.parse_year(invalid, "9206", year)
+
+    def test_release_order_and_retry(self):
+        items = {"9206": Path("TURKIYE/ANKARA/ANKARA.txt"), "9220": Path("TURKIYE/ANKARA/POLATLI.txt"),
+                 "11021": Path("ALMANYA/BADEN/MANNHEIM.txt"), "20072": Path("ABD/ALASKA/GALENA.txt")}
+        bad = {"9220", "20072"}
+        def source(ident):
+            page = annual(2027, ident)
+            return page.replace("17:20", "1.00:", 1) if ident in bad else page
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            with patch.multiple(pc, DOWNLOAD=base / "download", RELEASE=base / "release.json", CACHE=base / "cache"), \
+                 patch.object(pc, "locations", return_value=items), patch.object(pc, "page", side_effect=source), \
+                 patch.object(pc, "datetime") as clock, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                clock.now.return_value = datetime(2027, 1, 1)
+                pc.RELEASE.write_text('{"year":2026,"available":4,"total":4}')
+                for filename in items.values():
+                    pc.write(pc.DOWNLOAD / filename, b"2026 baseline")
+                with self.assertRaises(ValueError):
+                    pc.update(2027, "turkiye", None, True)
+                self.assertEqual(json.loads(pc.RELEASE.read_text())["year"], 2026)
+                self.assertTrue(all((pc.DOWNLOAD / p).read_bytes() == b"2026 baseline" for p in items.values()))
+                bad.remove("9220")
+                pc.update(2027, "turkiye", None, True)
+                self.assertEqual(json.loads(pc.RELEASE.read_text())["available"], 2)
+                self.assertFalse((pc.DOWNLOAD / items["11021"]).exists())
+                pc.update(2027, "avrupa", None, True)
+                pc.update(2027, "dunya", None, True)
+                self.assertEqual(json.loads(pc.RELEASE.read_text())["available"], 3)
+                bad.clear()
+                pc.update(2027, "dunya", None, True)
+                self.assertEqual(json.loads(pc.RELEASE.read_text())["available"], 4)
+                with patch.object(pc, "page", side_effect=AssertionError("already published")):
+                    pc.update(2027, "turkiye", None, True)
+
+
+if __name__ == "__main__":
+    unittest.main()

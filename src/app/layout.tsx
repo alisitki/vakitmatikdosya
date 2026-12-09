@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { calendarYear } from '@/lib/calendar';
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeInitializer } from '@/components/layout/ThemeInitializer';
@@ -10,7 +11,7 @@ const inter = Inter({
 });
 
 const title = 'Eski Vakitmatik Dosya ve Program İndirme';
-const description = 'Eski Vakitmatik cihazları için 2026 namaz vakti dosyasını ve Windows programını indirin.';
+const description = `Eski Vakitmatik cihazları için ${calendarYear} namaz vakti dosyasını ve Windows programını indirin.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://vakitmatikdosya.vercel.app'),

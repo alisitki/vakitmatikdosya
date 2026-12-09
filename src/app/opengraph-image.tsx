@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { calendarYear } from '@/lib/calendar';
 
-export const alt = 'Eski Vakitmatik 2026 vakit dosyası ve program indirme sayfası';
+export const alt = `Eski Vakitmatik ${calendarYear} vakit dosyası ve program indirme sayfası`;
 export const size = {
   width: 1200,
   height: 630,
@@ -71,7 +72,7 @@ export default function OpenGraphImage() {
                   letterSpacing: -1.4,
                 }}
               >
-                2026 vakit dosyasını indirin
+                {calendarYear} vakit dosyasını indirin
               </div>
               <div style={{ display: 'flex', marginTop: 8, color: '#9aa4b2', fontSize: 16 }}>
                 Ülke, şehir ve gerekiyorsa ilçenizi seçin.
@@ -153,7 +154,7 @@ export default function OpenGraphImage() {
               letterSpacing: 1.5,
             }}
           >
-            2026 YILI DOSYASI İNDİR · WINDOWS PROGRAMINI İNDİR
+            {calendarYear} YILI DOSYASI İNDİR · WINDOWS PROGRAMINI İNDİR
           </div>
         </div>
       </div>
