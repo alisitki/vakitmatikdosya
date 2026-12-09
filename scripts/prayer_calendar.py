@@ -8,6 +8,7 @@ import gzip
 import html
 from http.client import HTTPException
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -20,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCATIONS = ROOT / "scripts/locations.tsv"
 DOWNLOAD = ROOT / "public/download"
 RELEASE = ROOT / "public/vakit-surumu.json"
-CACHE = ROOT / ".calendar-work"
+CACHE = Path(os.environ.get("VAKITMATIK_CALENDAR_CACHE", ROOT / ".calendar-work"))
 EUROPE = set("""
 ALMANYA ANDORRA ARNAVUTLUK AVUSTURYA AZERBAYCAN BELARUS BELCIKA BOSNA_HERSEK
 BULGARISTAN CEK_CUMHURIYETI DANIMARKA ERMENISTAN ESTONYA FINLANDIYA FRANSA GURCISTAN

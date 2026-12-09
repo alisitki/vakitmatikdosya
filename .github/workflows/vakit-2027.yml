@@ -8,11 +8,6 @@ on:
         options: [prova, yayin]
         default: prova
         required: true
-  schedule:
-    # UTC. First run is 00:17 in Istanbul on January 1.
-    - cron: '17 21 31 12 *'
-    - cron: '17 3,9,15,21 * 1 *'
-    - cron: '17 3 * 2-11 *'
 
 concurrency:
   group: vakitmatik-calendar-2027
