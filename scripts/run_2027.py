@@ -33,7 +33,7 @@ def run(rehearse):
                 subprocess.run(args, cwd=temp, env=env, check=True)
 
             # Reuse local Git objects but start from the current published branch.
-            command(*git, "clone", "--quiet", "--no-checkout", "--local", str(ROOT), ".")
+            command(*git, "clone", "--quiet", "--no-checkout", "--no-hardlinks", str(ROOT), ".")
             command(*git, "remote", "set-url", "origin", URL)
             command(*git, "fetch", "--quiet", "origin", "main")
             command(*git, "checkout", "--quiet", "--detach", "FETCH_HEAD")
