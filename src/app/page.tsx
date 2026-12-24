@@ -324,7 +324,7 @@ export default function Home() {
                   Dönüşüm Bedeli
                 </p>
                 <div className="mt-1.5 flex items-end gap-2">
-                  <span className="text-3xl font-bold tracking-[-0.04em] text-white">5.500 ₺</span>
+                  <span className="text-3xl font-bold tracking-[-0.04em] text-white">7.500 ₺</span>
                 </div>
               </div>
 
