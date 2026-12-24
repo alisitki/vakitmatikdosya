@@ -37,17 +37,24 @@ CLOCK = re.compile(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]")
 ROW = re.compile(rb"           ([0-9]{2})   " + rb"  ".join([rb"(?:[01][0-9]|2[0-3]) [0-5][0-9]"] * 6) + rb"  00 00")
 
 
-def locations():
+def locations(year=None):
     items = {}
+    active = {}
     for line in LOCATIONS.read_text(encoding="utf-8").splitlines():
-        ident, filename = line.split("\t")
+        ident, filename, *only = line.split("\t")
         p = Path(filename)
-        if not ident.isdecimal() or ident in items or p.is_absolute() or ".." in p.parts or p.suffix != ".txt":
+        if (not ident.isdecimal() or ident in items or p.is_absolute() or ".." in p.parts
+                or p.suffix != ".txt" or only not in ([], ["2026"], ["2027"])):
             raise ValueError(f"Geçersiz konum: {line}")
         items[ident] = p
-    if len(items) != 8505 or len(set(items.values())) != len(items):
+        if year is None or not only or only[0] == str(year):
+            active[ident] = p
+    if len(set(items.values())) != len(items):
         raise ValueError("Konum listesi eksik veya çift kayıt içeriyor")
-    return items
+    expected = {None: 8564, 2026: 8505, 2027: 8559}.get(year)
+    if expected is not None and len(active) != expected:
+        raise ValueError(f"Beklenen konum sayısı {expected}, bulunan {len(active)}")
+    return active
 
 
 def group(path):
@@ -169,7 +176,7 @@ def collect(ident, filename, year, cachedir):
 
 
 def update(year, region, sample, apply):
-    items = locations()
+    items = locations(year)
     state = json.loads(RELEASE.read_text())
     current = state["year"]
     if apply and (year not in (current, current + 1) or datetime.now(ZoneInfo("Europe/Istanbul")).year + 1 < year):
@@ -235,7 +242,7 @@ def update(year, region, sample, apply):
     # Only performed in a release checkout. Git publishes the validated files and marker together.
     inventory = {Path(unicodedata.normalize("NFC", p.relative_to(DOWNLOAD).as_posix()))
                  for p in DOWNLOAD.rglob("*.txt")}
-    if inventory - set(items.values()):
+    if inventory - set(locations().values()):
         raise ValueError("Yayında konum listesinde bulunmayan dosyalar var")
     for i, cached in ready.items():
         path = DOWNLOAD / items[i]

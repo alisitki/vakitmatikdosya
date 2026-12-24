@@ -24,6 +24,22 @@ def annual(year, ident):
 
 
 class CalendarTests(unittest.TestCase):
+    def test_europe_directory_rollover(self):
+        previous = pc.locations(2026)
+        current = pc.locations(2027)
+        self.assertEqual(len(previous), 8505)
+        self.assertEqual(len(current), 8559)
+        self.assertEqual(sum(pc.group(p) == "avrupa" for p in current.values()), 4494)
+        self.assertEqual(set(current.values()) - set(previous.values()),
+                         {p for i, p in current.items() if i not in previous})
+        self.assertTrue(all(pc.group(p) == "avrupa" for p in
+                            set(previous.values()) ^ set(current.values())))
+        self.assertIn("10003", previous)
+        self.assertNotIn("10003", current)
+        self.assertNotIn("33417", previous)
+        self.assertEqual(current["33417"], Path("KUZEY_KIBRIS/GEÇİTKALE.txt"))
+        self.assertEqual(current["33334"], Path("DANIMARKA/KALUNDBORG.txt"))
+
     def test_exact_dates_times_identity_and_legacy_layout(self):
         for year in (2027, 2028):
             page = annual(year, "9206")

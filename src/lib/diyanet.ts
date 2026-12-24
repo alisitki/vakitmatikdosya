@@ -13,6 +13,8 @@ interface Place {
 interface Entry {
     year: number;
     key: string;
+    has2026: boolean;
+    label2027?: string;
 }
 
 const collator = new Intl.Collator('tr-TR', { sensitivity: 'base', numeric: true });
@@ -33,11 +35,12 @@ async function options(year: number, parents: string[]): Promise<Place[]> {
     const values = new Map<string, Place>();
     const prefix = parents.length ? parents.join('/').normalize('NFC') + '/' : '';
     for (const [filename, entry] of Object.entries(await catalog)) {
-        if (year !== 2026 && entry.year !== year) continue;
+        if (year === 2026 ? !entry.has2026 : entry.year !== year) continue;
         if (!filename.startsWith(prefix)) continue;
         const [value, child] = filename.slice(prefix.length, -4).split('/');
         if (values.has(value)) continue;
-        const name = !parents.length && value === 'TURKIYE' ? 'TÜRKİYE' : value;
+        const label = !child && year === 2027 ? entry.label2027 : undefined;
+        const name = !parents.length && value === 'TURKIYE' ? 'TÜRKİYE' : (label ?? value);
         const place: Place = { name, value };
         if (parents.length === 1 && !child) place.leaf = true;
         values.set(value, place);
@@ -64,7 +67,7 @@ export function fetchDistricts(country: string, city: string, year: number) {
 export async function readCalendar(year: number, parts: string[]) {
     const filename = parts.join('/').normalize('NFC') + '.txt';
     const entry = (await catalog)[filename];
-    if (!entry || (year !== 2026 && year !== entry.year)) return null;
+    if (!entry || (year === 2026 ? !entry.has2026 : year !== entry.year)) return null;
     const compressed = await readFile(path.join(process.cwd(), '.calendar-data', entry.key + '.json.gz'));
     const data = JSON.parse((await decompress(compressed)).toString('utf8'));
     const encoded = data[filename]?.[year];
