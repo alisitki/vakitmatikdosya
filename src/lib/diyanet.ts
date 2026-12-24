@@ -18,6 +18,12 @@ interface Entry {
 }
 
 const collator = new Intl.Collator('tr-TR', { sensitivity: 'base', numeric: true });
+// Only change display names. Legacy clients use the original keys in download URLs.
+const names2027 = new Map([
+    ['EKVATOR', 'EKVADOR'],
+    ['ETYOPYA', 'ETIYOPYA'],
+    ['KANADA/ONTORIO', 'ONTARIO'],
+]);
 const decompress = promisify(gunzip);
 const catalog: Promise<Record<string, Entry>> = readFile(
     path.join(process.cwd(), '.calendar-data/catalog.json'), 'utf8'
@@ -39,7 +45,7 @@ async function options(year: number, parents: string[]): Promise<Place[]> {
         if (!filename.startsWith(prefix)) continue;
         const [value, child] = filename.slice(prefix.length, -4).split('/');
         if (values.has(value)) continue;
-        const label = !child && year === 2027 ? entry.label2027 : undefined;
+        const label = year !== 2027 ? undefined : (child ? names2027.get(prefix + value) : entry.label2027);
         const name = !parents.length && value === 'TURKIYE' ? 'TÜRKİYE' : (label ?? value);
         const place: Place = { name, value };
         if (parents.length === 1 && !child) place.leaf = true;

@@ -24,21 +24,30 @@ def annual(year, ident):
 
 
 class CalendarTests(unittest.TestCase):
-    def test_europe_directory_rollover(self):
+    def test_directory_rollover(self):
         previous = pc.locations(2026)
         current = pc.locations(2027)
         self.assertEqual(len(previous), 8505)
-        self.assertEqual(len(current), 8559)
+        self.assertEqual(len(current), 8607)
+        self.assertEqual(len({p.parts[0] for p in current.values()}), 208)
+        self.assertEqual(sum(pc.group(p) == "turkiye" for p in current.values()), 869)
         self.assertEqual(sum(pc.group(p) == "avrupa" for p in current.values()), 4494)
+        self.assertEqual(sum(pc.group(p) == "dunya" for p in current.values()), 3244)
         self.assertEqual(set(current.values()) - set(previous.values()),
                          {p for i, p in current.items() if i not in previous})
-        self.assertTrue(all(pc.group(p) == "avrupa" for p in
-                            set(previous.values()) ^ set(current.values())))
+        self.assertEqual({p for p in previous.values() if pc.group(p) == "turkiye"},
+                         {p for p in current.values() if pc.group(p) == "turkiye"})
         self.assertIn("10003", previous)
         self.assertNotIn("10003", current)
         self.assertNotIn("33417", previous)
         self.assertEqual(current["33417"], Path("KUZEY_KIBRIS/GEÇİTKALE.txt"))
         self.assertEqual(current["33334"], Path("DANIMARKA/KALUNDBORG.txt"))
+        self.assertIn("33392", previous)
+        self.assertNotIn("33392", current)
+        self.assertNotIn("15170", previous)
+        self.assertEqual(current["15170"], Path("LETONYA/RIGA.txt"))
+        self.assertEqual(current["9009"], Path("ABD/VIRGINIA/RICHMOND.txt"))
+        self.assertEqual(current["12264"], Path("MYANMAR/YANGON.txt"))
 
     def test_exact_dates_times_identity_and_legacy_layout(self):
         for year in (2027, 2028):
@@ -54,6 +63,15 @@ class CalendarTests(unittest.TestCase):
                             page.replace(str(year), str(year - 1))):
                 with self.assertRaises(ValueError):
                     pc.parse_year(invalid, "9206", year)
+
+    def test_annual_table_takes_precedence(self):
+        annual_page = annual(2027, "9206")
+        monthly = annual_page.replace('id="yourTable"', 'aria-describedby="table-caption-monthly"')
+        page = monthly.replace("06:05", "05:05", 1) + annual_page
+        with tempfile.TemporaryDirectory() as cache, patch.object(pc, "page", return_value=page):
+            result = pc.collect("9206", Path("TURKIYE/ANKARA/ANKARA.txt"), 2027, Path(cache))
+            self.assertIn(b"01   06 05  07 45", result.read_bytes())
+            self.assertNotIn(b"01   05 05  07 45", result.read_bytes())
 
     def test_release_order_and_retry(self):
         items = {"9206": Path("TURKIYE/ANKARA/ANKARA.txt"), "9220": Path("TURKIYE/ANKARA/POLATLI.txt"),

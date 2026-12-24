@@ -51,7 +51,7 @@ def locations(year=None):
             active[ident] = p
     if len(set(items.values())) != len(items):
         raise ValueError("Konum listesi eksik veya çift kayıt içeriyor")
-    expected = {None: 8564, 2026: 8505, 2027: 8559}.get(year)
+    expected = {None: 8613, 2026: 8505, 2027: 8607}.get(year)
     if expected is not None and len(active) != expected:
         raise ValueError(f"Beklenen konum sayısı {expected}, bulunan {len(active)}")
     return active
