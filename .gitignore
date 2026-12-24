@@ -44,3 +44,4 @@ next-env.d.ts
 
 /.calendar-work/
 /scripts/__pycache__/
+/.calendar-data/

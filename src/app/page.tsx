@@ -86,7 +86,7 @@ export default function Home() {
   // Initial Fetch
   useEffect(() => {
     setLoadingCountries(true);
-    fetch('/api/countries')
+    fetch(`/api/countries?year=${calendarYear}`)
       .then((res) => res.json())
       .then((data: LocationOption[]) => {
         if (Array.isArray(data)) {
@@ -103,7 +103,7 @@ export default function Home() {
   useEffect(() => {
     if (!selectedCountry) return;
     setLoadingCities(true);
-    fetch(`/api/cities?countryId=${selectedCountry}`)
+    fetch(`/api/cities?year=${calendarYear}&countryId=${encodeURIComponent(selectedCountry)}`)
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setCities(data);
@@ -117,7 +117,7 @@ export default function Home() {
     const cityObj = cities.find((c) => c.value === selectedCity);
     if (selectedCity && cityObj && !cityObj.leaf && selectedCountry) {
       setLoadingDistricts(true);
-      fetch(`/api/districts?countryId=${selectedCountry}&cityId=${selectedCity}`)
+      fetch(`/api/districts?year=${calendarYear}&countryId=${encodeURIComponent(selectedCountry)}&cityId=${encodeURIComponent(selectedCity)}`)
         .then((res) => res.json())
         .then((data) => {
           if (Array.isArray(data)) setDistricts(data);
@@ -145,7 +145,7 @@ export default function Home() {
 
     if (!countryObj || !cityObj) return;
 
-    let downloadUrl = `/api/download?country=${encodeURIComponent(countryObj.value)}&city=${encodeURIComponent(cityObj.value)}`;
+    let downloadUrl = `/api/download?year=${calendarYear}&country=${encodeURIComponent(countryObj.value)}&city=${encodeURIComponent(cityObj.value)}`;
 
     if (cityObj.leaf) {
       // 2-layer
@@ -209,7 +209,7 @@ export default function Home() {
     if (!countryObj || !cityObj) return;
 
     let finalName = '';
-    let downloadUrl = `/api/download?country=${encodeURIComponent(countryObj.value)}&city=${encodeURIComponent(cityObj.value)}`;
+    let downloadUrl = `/api/download?year=${calendarYear}&country=${encodeURIComponent(countryObj.value)}&city=${encodeURIComponent(cityObj.value)}`;
 
     if (cityObj.leaf) {
       finalName = cityObj.name;

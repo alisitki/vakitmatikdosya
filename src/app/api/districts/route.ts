@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchDistricts } from '@/lib/diyanet';
+import { fetchDistricts, requestedYear } from '@/lib/diyanet';
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-        const districts = await fetchDistricts(countryId, cityId);
+        const districts = await fetchDistricts(countryId, cityId, requestedYear(request));
         return NextResponse.json(districts);
     } catch (error) {
         console.error('Error fetching districts:', error);

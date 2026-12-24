@@ -48,21 +48,22 @@ class CalendarTests(unittest.TestCase):
             return page.replace("17:20", "1.00:", 1) if ident in bad else page
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
-            with patch.multiple(pc, DOWNLOAD=base / "download", RELEASE=base / "release.json", CACHE=base / "cache"), \
+            with patch.multiple(pc, DOWNLOAD=base / "public/download", RELEASE=base / "release.json", CACHE=base / "cache"), \
                  patch.object(pc, "locations", return_value=items), patch.object(pc, "page", side_effect=source), \
                  patch.object(pc, "datetime") as clock, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
                 clock.now.return_value = datetime(2027, 1, 1)
                 pc.RELEASE.write_text('{"year":2026,"available":4,"total":4}')
                 for filename in items.values():
-                    pc.write(pc.DOWNLOAD / filename, b"2026 baseline")
+                    pc.write(pc.DOWNLOAD / filename, b"2026 - OCAK")
                 with self.assertRaises(ValueError):
                     pc.update(2027, "turkiye", None, True)
                 self.assertEqual(json.loads(pc.RELEASE.read_text())["year"], 2026)
-                self.assertTrue(all((pc.DOWNLOAD / p).read_bytes() == b"2026 baseline" for p in items.values()))
+                self.assertTrue(all((pc.DOWNLOAD / p).read_bytes() == b"2026 - OCAK" for p in items.values()))
                 bad.remove("9220")
                 pc.update(2027, "turkiye", None, True)
                 self.assertEqual(json.loads(pc.RELEASE.read_text())["available"], 2)
-                self.assertFalse((pc.DOWNLOAD / items["11021"]).exists())
+                self.assertEqual((pc.DOWNLOAD / items["11021"]).read_bytes(), b"2026 - OCAK")
+                self.assertEqual((base / "archive/2026" / items["9220"]).read_bytes(), b"2026 - OCAK")
                 pc.update(2027, "avrupa", None, True)
                 pc.update(2027, "dunya", None, True)
                 self.assertEqual(json.loads(pc.RELEASE.read_text())["available"], 3)

@@ -15,8 +15,8 @@ URL = "https://github.com/alisitki/vakitmatikdosya.git"
 TZ = ZoneInfo("Europe/Istanbul")
 
 
-def run(rehearse):
-    if not rehearse and datetime.now(TZ).year != 2027:
+def run(rehearse, regions):
+    if not rehearse and datetime.now(TZ).year not in (2026, 2027):
         sys.exit("2027 yayını henüz açılmadı. Salt okunur prova için --prova kullanın.")
     work = ROOT / ".calendar-work"
     work.mkdir(exist_ok=True)
@@ -48,9 +48,9 @@ def run(rehearse):
                 for region in ("turkiye", "avrupa", "dunya"):
                     command(sys.executable, verify, region, "--wait", "300")
                 return
-            for region in ("turkiye", "avrupa", "dunya"):
+            for region in regions:
                 command(sys.executable, script, "2027", region, "--apply")
-                command(*git, "add", "-A", "--", "public/download", "public/vakit-surumu.json")
+                command(*git, "add", "-A", "--", "public/download", "public/vakit-surumu.json", "archive/2026")
                 diff = subprocess.run([*git, "diff", "--cached", "--quiet"], cwd=temp, env=env)
                 if diff.returncode == 1:
                     command(*git, "commit", "--quiet", "-m", f"2027 namaz vakitleri ({region})")
@@ -67,4 +67,6 @@ def run(rehearse):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prova", action="store_true", help="Yayın yapmadan canlı dosyaları kontrol et")
-    run(parser.parse_args().prova)
+    parser.add_argument("--bolge", choices=["turkiye", "avrupa", "dunya"], action="append")
+    args = parser.parse_args()
+    run(args.prova, args.bolge or ["turkiye", "avrupa"])

@@ -21,12 +21,13 @@ def check(base, region):
     with urlopen(base + "/", timeout=20) as resp:
         if f"{year} namaz vakti dosyasını" not in resp.read().decode():
             raise ValueError("Ana sayfa yeni yılı göstermiyor")
-    samples = [p for p in locations().values() if group(p) == region and (DOWNLOAD / p).is_file()]
+    samples = [p for p in locations().values() if group(p) == region and (DOWNLOAD / p).is_file() and f"{year} - OCAK".encode() in (DOWNLOAD / p).read_bytes()[:512]]
     if not samples:
         return
     filename = next((p for p in samples if p.stem == "POLATLI"), samples[0])
     parts = filename.with_suffix("").parts
     params = dict(zip(("country", "city", "district"), parts))
+    params["year"] = str(year)
     data = (DOWNLOAD / filename).read_bytes()
     # The 2026 baseline has independent legacy variations. New releases follow the validated layout.
     if year >= 2027:

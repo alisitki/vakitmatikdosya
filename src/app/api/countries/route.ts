@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { fetchCountries } from '@/lib/diyanet';
+import { fetchCountries, requestedYear } from '@/lib/diyanet';
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
-        const countries = await fetchCountries();
+        const countries = await fetchCountries(requestedYear(request));
         return NextResponse.json(countries);
     } catch (error) {
         console.error('Error fetching countries:', error);

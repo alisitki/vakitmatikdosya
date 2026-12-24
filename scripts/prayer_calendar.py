@@ -172,7 +172,7 @@ def update(year, region, sample, apply):
     items = locations()
     state = json.loads(RELEASE.read_text())
     current = state["year"]
-    if apply and (year not in (current, current + 1) or datetime.now(ZoneInfo("Europe/Istanbul")).year < year):
+    if apply and (year not in (current, current + 1) or datetime.now(ZoneInfo("Europe/Istanbul")).year + 1 < year):
         raise ValueError("Yayın yılı geçersiz")
     if apply and year != current and region != "turkiye":
         raise ValueError("İlk yayın Türkiye ile yapılır")
@@ -238,11 +238,21 @@ def update(year, region, sample, apply):
     if inventory - set(items.values()):
         raise ValueError("Yayında konum listesinde bulunmayan dosyalar var")
     for i, cached in ready.items():
-        write(DOWNLOAD / items[i], cached.read_bytes())
-    if current != year:
-        for p in inventory - {items[i] for i in ready}:
-            (DOWNLOAD / p).unlink()
-    available = sum(1 for p in items.values() if (DOWNLOAD / p).is_file())
+        path = DOWNLOAD / items[i]
+        if path.is_file():
+            previous = path.read_bytes()
+            if b"2026 - OCAK" in previous[:512] and year == 2027:
+                write(DOWNLOAD.parent.parent / "archive/2026" / items[i], previous)
+        write(path, cached.read_bytes())
+    available = 0
+    for filename in items.values():
+        path = DOWNLOAD / filename
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if f"{year} - OCAK".encode() in data[:512]:
+            verify(data, year, filename.stem)
+            available += 1
     release = {"year": year, "available": available, "total": len(items)}
     write(RELEASE, (json.dumps(release, indent=2) + "\n").encode())
 

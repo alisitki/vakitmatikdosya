@@ -1,172 +1,72 @@
-import { promises as fs } from 'fs';
-import path from 'path';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { gunzip } from 'node:zlib';
+import { promisify } from 'node:util';
+import { calendarYear } from './calendar';
 
-export interface Country {
+interface Place {
     name: string;
     value: string;
     leaf?: boolean;
 }
 
-export interface PrayerTimes {
-    imsak: string;
-    gunes: string;
-    ogle: string;
-    ikindi: string;
-    aksam: string;
-    yatsi: string;
+interface Entry {
+    year: number;
+    key: string;
 }
 
-export interface PrayerData {
-    districtId: string;
-    sourceUrl: string;
-    date: string;
-    hijri: string;
-    times: PrayerTimes;
+const collator = new Intl.Collator('tr-TR', { sensitivity: 'base', numeric: true });
+const decompress = promisify(gunzip);
+const catalog: Promise<Record<string, Entry>> = readFile(
+    path.join(process.cwd(), '.calendar-data/catalog.json'), 'utf8'
+).then(JSON.parse);
+
+// Existing mobile clients send no year and parse the current calendar year.
+export function requestedYear(request: Request) {
+    const explicit = new URL(request.url).searchParams.get('year');
+    if (explicit !== null) return Number(explicit);
+    const current = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Istanbul', year: 'numeric' });
+    return Math.min(Number(current.format(new Date())), calendarYear);
 }
 
-export class DiyanetError extends Error {
-    constructor(message: string, public code: 'FETCH_ERROR' | 'PARSE_ERROR' | 'NOT_FOUND' = 'FETCH_ERROR') {
-        super(message);
-        this.name = 'DiyanetError';
+async function options(year: number, parents: string[]): Promise<Place[]> {
+    const values = new Map<string, Place>();
+    const prefix = parents.length ? parents.join('/').normalize('NFC') + '/' : '';
+    for (const [filename, entry] of Object.entries(await catalog)) {
+        if (year !== 2026 && entry.year !== year) continue;
+        if (!filename.startsWith(prefix)) continue;
+        const [value, child] = filename.slice(prefix.length, -4).split('/');
+        if (values.has(value)) continue;
+        const name = !parents.length && value === 'TURKIYE' ? 'TÜRKİYE' : value;
+        const place: Place = { name, value };
+        if (parents.length === 1 && !child) place.leaf = true;
+        values.set(value, place);
     }
+    return [...values.values()].sort((a, b) => {
+        if (!parents.length && a.value === 'TURKIYE') return -1;
+        if (!parents.length && b.value === 'TURKIYE') return 1;
+        return collator.compare(a.name, b.name);
+    });
 }
 
-const TURKISH_COLLATOR = new Intl.Collator('tr-TR', {
-    usage: 'sort',
-    sensitivity: 'base',
-    numeric: true,
-});
-
-function sortByTurkishAlphabet(locations: Country[]): Country[] {
-    return locations.sort((left, right) => TURKISH_COLLATOR.compare(left.name, right.name));
+export function fetchCountries(year: number) {
+    return options(year, []);
 }
 
-// Get the base path for download files
-function getDownloadBasePath(): string {
-    return path.join(process.cwd(), 'public', 'download');
+export function fetchCities(country: string, year: number) {
+    return options(year, [country]);
 }
 
-/**
- * Fetches available countries from the filesystem.
- * Scans subdirectories in public/download
- */
-export async function fetchCountries(): Promise<Country[]> {
-    console.log('[Filesystem] Fetching countries...');
-    const basePath = getDownloadBasePath();
-
-    try {
-        const entries = await fs.readdir(basePath, { withFileTypes: true });
-        const countries = entries
-            .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
-            .map(entry => ({
-                name: entry.name === 'TURKIYE' ? 'TÜRKİYE' : entry.name,
-                value: entry.name
-            }));
-
-        const turkiye = countries.find(country => country.value === 'TURKIYE');
-        const otherCountries = sortByTurkishAlphabet(
-            countries.filter(country => country.value !== 'TURKIYE')
-        );
-        const sortedCountries = turkiye ? [turkiye, ...otherCountries] : otherCountries;
-
-        console.log(`[Filesystem] Found ${countries.length} countries`);
-        return sortedCountries;
-    } catch (error) {
-        console.error('[Filesystem] Error reading countries:', error);
-        throw new DiyanetError('Ülkeler okunamadı', 'FETCH_ERROR');
-    }
+export function fetchDistricts(country: string, city: string, year: number) {
+    return options(year, [country, city]);
 }
 
-/**
- * Fetches cities for a country from the filesystem.
- * Scans subdirectories in public/download/{countryId}
- * Auto-detects 2-layer vs 3-layer structure
- */
-export async function fetchCities(countryId: string): Promise<Country[]> {
-    console.log(`[Filesystem] Fetching cities for country: ${countryId}`);
-    const countryPath = path.join(getDownloadBasePath(), countryId);
-
-    try {
-        const entries = await fs.readdir(countryPath, { withFileTypes: true });
-
-        const directories = entries.filter(entry =>
-            entry.isDirectory() && !entry.name.startsWith('.')
-        );
-        const txtFiles = entries.filter(entry =>
-            entry.isFile() && entry.name.endsWith('.txt')
-        );
-
-        if (directories.length > 0) {
-            // 3-layer structure: return directories as cities
-            const cities = sortByTurkishAlphabet(
-                directories.map(entry => ({
-                    name: entry.name,
-                    value: entry.name
-                }))
-            );
-            console.log(`[Filesystem] Found ${cities.length} cities (3-layer structure)`);
-            return cities;
-        } else if (txtFiles.length > 0) {
-            // 2-layer structure: txt files are the final destinations
-            const cities = sortByTurkishAlphabet(
-                txtFiles.map(entry => {
-                    const name = entry.name.replace('.txt', '');
-                    return {
-                        name: name,
-                        value: name,
-                        leaf: true
-                    };
-                })
-            );
-            console.log(`[Filesystem] Found ${cities.length} locations (2-layer structure)`);
-            return cities;
-        }
-
-        return [];
-    } catch (error) {
-        console.error('[Filesystem] Error reading cities:', error);
-        throw new DiyanetError('Şehirler okunamadı', 'FETCH_ERROR');
-    }
-}
-
-/**
- * Fetches districts for a city from the filesystem.
- * Scans .txt files in public/download/{countryId}/{cityId}
- */
-export async function fetchDistricts(countryId: string, cityId: string): Promise<Country[]> {
-    console.log(`[Filesystem] Fetching districts for country: ${countryId}, city: ${cityId}`);
-    const cityPath = path.join(getDownloadBasePath(), countryId, cityId);
-
-    try {
-        const entries = await fs.readdir(cityPath, { withFileTypes: true });
-
-        const districts = sortByTurkishAlphabet(
-            entries
-                .filter(entry => entry.isFile() && entry.name.endsWith('.txt'))
-                .map(entry => {
-                    const name = entry.name.replace('.txt', '');
-                    return {
-                        name: name,
-                        value: name
-                    };
-                })
-        );
-
-        console.log(`[Filesystem] Found ${districts.length} districts`);
-        return districts;
-    } catch (error) {
-        console.error('[Filesystem] Error reading districts:', error);
-        return [];
-    }
-}
-
-/**
- * Gets the file path for a specific location's prayer times file
- */
-export function getPrayerFilePath(countryId: string, cityId: string, districtId?: string): string {
-    if (districtId) {
-        return path.join(getDownloadBasePath(), countryId, cityId, `${districtId}.txt`);
-    } else {
-        return path.join(getDownloadBasePath(), countryId, `${cityId}.txt`);
-    }
+export async function readCalendar(year: number, parts: string[]) {
+    const filename = parts.join('/').normalize('NFC') + '.txt';
+    const entry = (await catalog)[filename];
+    if (!entry || (year !== 2026 && year !== entry.year)) return null;
+    const compressed = await readFile(path.join(process.cwd(), '.calendar-data', entry.key + '.json.gz'));
+    const data = JSON.parse((await decompress(compressed)).toString('utf8'));
+    const encoded = data[filename]?.[year];
+    return encoded ? Buffer.from(encoded, 'base64') : null;
 }
